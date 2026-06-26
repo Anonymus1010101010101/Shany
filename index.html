@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shany</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF7A00;
+    --orange-mid: #ff6a00;
+    --orange-dark: #e85f00;
+    --orange-dim: rgba(255,122,0,0.12);
+    --orange-glow: rgba(255,122,0,0.35);
+    --yellow: #FFC400;
+    --yellow-mid: #ffb700;
+    --green: var(--orange);   /* alias de compatibilidad */
+    --green-mid: var(--orange-mid);
+    --green-dark: var(--orange-dark);
+    --green-dim: var(--orange-dim);
+    --green-glow: var(--orange-glow);
+    --white: #ffffff;
+    --off-white: #fffaf2;
+    --gray-100: #f7f0e6;
+    --gray-200: #ebdcc4;
+    --gray-400: #b09a78;
+    --gray-600: #7a6643;
+    --gray-800: #2d1f0c;
+    --text: #1f1402;
+    --text-muted: #7a6643;
+    --radius: 18px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.07);
+    --shadow-orange: 0 0 32px rgba(255,122,0,0.25);
+    --shadow-green: 0 0 32px rgba(255,122,0,0.25);
+    --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--green-dark); border-radius: 99px; }
+
+  /* ─── FILE PROTOCOL OVERLAY ─── */
+  #file-protocol-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, #fff2e0 0%, #ffffff 50%, #ffe0b3 100%);
+    z-index: 9999;
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  #file-protocol-overlay.show { display: flex; }
+  .fpo-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 28px;
+    padding: 48px 40px;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow), var(--shadow-green);
+  }
+  .fpo-icon {
+    width: 64px; height: 64px;
+    background: var(--green-dim);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    color: var(--green-dark);
+  }
+  .fpo-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800;
+    color: var(--text); margin-bottom: 12px;
+  }
+  .fpo-desc {
+    font-size: 15px; color: var(--text-muted);
+    line-height: 1.6; margin-bottom: 24px;
+  }
+  .fpo-code {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-family: monospace;
+    font-size: 13px;
+    color: var(--green-dark);
+    margin-bottom: 8px;
+  }
+
+  /* ─── AUTH SCREEN ─── */
+  #auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #fff2e0 0%, #ffffff 50%, #ffe0b3 100%);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  #auth-screen::before {
+    content: '';
+    position: absolute; top: -30%; right: -20%;
+    width: 60vw; height: 60vw;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,122,0,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  #auth-screen::after {
+    content: '';
+    position: absolute; bottom: -20%; left: -10%;
+    width: 40vw; height: 40vw;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,122,0,0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .auth-card {
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,122,0,0.2);
+    border-radius: 28px;
+    padding: 48px 40px;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.08), var(--shadow-green);
+    position: relative; z-index: 1;
+    animation: authIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes authIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .auth-logo {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 32px; justify-content: center;
+  }
+  .auth-logo-icon {
+    width: 46px; height: 46px;
+    background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 55%, var(--yellow) 130%);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 20px rgba(255,122,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+    color: #fff;
+    position: relative;
+  }
+  .auth-logo-icon::after {
+    content: ''; position: absolute; inset: 0;
+    border-radius: 14px;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.4) 0%, transparent 55%);
+    pointer-events: none;
+  }
+  .auth-logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px; font-weight: 800;
+    color: var(--text); letter-spacing: -0.5px;
+  }
+  .auth-logo-text span { color: var(--green-dark); }
+
+  .auth-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--text); margin-bottom: 6px;
+  }
+  .auth-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 28px; }
+
+  .field-group { margin-bottom: 16px; }
+  .field-group label {
+    display: block; font-size: 13px; font-weight: 500;
+    color: var(--gray-600); margin-bottom: 6px; letter-spacing: 0.2px;
+  }
+  .field-group input {
+    width: 100%; padding: 12px 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; color: var(--text);
+    background: var(--white); outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .field-group input:focus {
+    border-color: var(--green-dark);
+    box-shadow: 0 0 0 3px rgba(255,122,0,0.15);
+  }
+
+  .btn-primary {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    border: none; border-radius: var(--radius-sm);
+    color: var(--gray-800);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+    box-shadow: 0 4px 20px rgba(255,122,0,0.4);
+    margin-top: 8px; letter-spacing: 0.3px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,122,0,0.5); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .auth-switch {
+    text-align: center; margin-top: 20px;
+    font-size: 14px; color: var(--text-muted);
+  }
+  .auth-switch a {
+    color: var(--green-dark); font-weight: 600;
+    cursor: pointer; text-decoration: none;
+  }
+  .auth-switch a:hover { text-decoration: underline; }
+
+  .auth-error {
+    background: #fff0f0; border: 1px solid #ffc0c0;
+    border-radius: var(--radius-sm); color: #c0392b;
+    padding: 10px 14px; font-size: 13px;
+    margin-bottom: 16px; display: none;
+    animation: shake 0.3s ease;
+  }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+  }
+  .auth-success {
+    background: #fff7e8; border: 1px solid #ffcb66;
+    border-radius: var(--radius-sm); color: #b35a00;
+    padding: 10px 14px; font-size: 13px;
+    margin-bottom: 16px; display: none;
+  }
+
+  /* ─── MAIN APP ─── */
+  #app-screen { display: none; min-height: 100vh; }
+
+  /* ─── NAV ─── */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 24px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 800;
+    color: var(--text); cursor: pointer;
+  }
+  .nav-logo-dot {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 55%, var(--yellow) 130%);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(255,122,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+    color: #fff;
+    position: relative;
+  }
+  .nav-actions { display: flex; align-items: center; gap: 8px; }
+  .nav-btn {
+    padding: 8px 16px; border-radius: 99px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    border: 1.5px solid transparent;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-btn-ghost { background: transparent; color: var(--text-muted); border-color: var(--gray-200); }
+  .nav-btn-ghost:hover { background: var(--gray-100); color: var(--text); }
+  .nav-btn-ghost.active {
+    background: var(--green-dim); border-color: var(--green);
+    color: var(--green-dark); font-weight: 600;
+  }
+  .nav-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 14px; color: var(--gray-800);
+    cursor: pointer; box-shadow: 0 2px 8px rgba(255,122,0,0.3);
+  }
+  .nav-menu {
+    position: absolute; top: 56px; right: 24px;
+    background: white; border: 1px solid var(--gray-200);
+    border-radius: var(--radius); padding: 8px;
+    min-width: 170px; box-shadow: var(--shadow);
+    display: none; z-index: 200;
+    animation: menuIn 0.15s ease;
+  }
+  @keyframes menuIn {
+    from { opacity:0; transform: translateY(-8px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+  .nav-menu.open { display: block; }
+  .nav-menu-item {
+    padding: 10px 14px; border-radius: var(--radius-sm);
+    font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+    color: var(--text); transition: background var(--transition);
+  }
+  .nav-menu-item svg { flex-shrink: 0; }
+  .nav-menu-item:hover { background: var(--gray-100); }
+  .nav-menu-item.danger { color: #c0392b; }
+  .nav-menu-item.danger:hover { background: #fff0f0; }
+
+  /* ─── HERO ─── */
+  #hero-view {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: calc(100vh - 60px);
+    padding: 40px 24px;
+    background: linear-gradient(160deg, #fff4e1 0%, #ffffff 45%, #ffd9a0 100%);
+    position: relative; overflow: hidden; text-align: center;
+  }
+  #hero-view::before {
+    content: ''; position: absolute; top: 10%; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,122,0,0.12) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .hero-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px;
+    background: var(--green-dim);
+    border: 1px solid rgba(255,122,0,0.3);
+    border-radius: 99px; font-size: 13px; font-weight: 500;
+    color: var(--green-dark); margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+  .hero-question {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 6vw, 64px);
+    font-weight: 800; color: var(--text);
+    line-height: 1.1; letter-spacing: -1.5px;
+    margin-bottom: 16px; cursor: pointer; user-select: none;
+    animation: fadeUp 0.6s 0.1s ease both;
+    position: relative; z-index: 1;
+    transition: color var(--transition);
+  }
+  .hero-question:hover { color: var(--green-dark); }
+  .hero-question span { color: var(--green-dark); }
+
+  .hero-sub {
+    font-size: 17px; color: var(--text-muted);
+    max-width: 420px; line-height: 1.6;
+    animation: fadeUp 0.6s 0.2s ease both;
+    position: relative; z-index: 1;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SEARCH BOX ─── */
+  .search-container {
+    width: 100%; max-width: 600px; margin-top: 40px;
+    animation: fadeUp 0.6s 0.3s ease both;
+    position: relative; z-index: 1;
+  }
+  .search-box {
+    display: flex; align-items: flex-end; gap: 12px;
+    background: white; border: 2px solid var(--gray-200);
+    border-radius: 20px; padding: 16px 16px 16px 20px;
+    box-shadow: var(--shadow);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .search-box:focus-within {
+    border-color: var(--green);
+    box-shadow: 0 0 0 4px rgba(255,122,0,0.12), var(--shadow);
+  }
+  .search-box textarea {
+    flex: 1; border: none; outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; color: var(--text);
+    resize: none; min-height: 28px; max-height: 140px;
+    background: transparent; line-height: 1.5;
+  }
+  .search-box textarea::placeholder { color: var(--gray-400); }
+  .btn-generate {
+    padding: 12px 22px;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    border: none; border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700;
+    color: var(--gray-800); cursor: pointer; white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(255,122,0,0.4);
+    transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,122,0,0.5); }
+  .btn-generate:active { transform: translateY(0); }
+  .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* ─── FEED VIEW ─── */
+  #feed-view, #favorites-view {
+    display: none; max-width: 680px;
+    margin: 0 auto; padding: 24px 16px 80px;
+  }
+
+  .view-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .view-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800;
+    color: var(--text); flex: 1;
+  }
+  .prompt-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px;
+    background: var(--green-dim);
+    border: 1px solid rgba(255,122,0,0.3);
+    border-radius: 99px; font-size: 13px;
+    color: var(--green-dark); font-weight: 500;
+    max-width: 300px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  .back-btn {
+    padding: 8px 16px; background: var(--gray-100);
+    border: none; border-radius: 99px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text-muted); transition: all var(--transition);
+  }
+  .back-btn:hover { background: var(--gray-200); color: var(--text); }
+
+  /* ─── LOADING ─── */
+  .loading-container {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 60px 20px; gap: 20px;
+  }
+  .loading-spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--gray-200);
+    border-top-color: var(--green); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 15px; color: var(--text-muted); animation: shimmer 1.5s infinite alternate; }
+  @keyframes shimmer { from { opacity: 0.5; } to { opacity: 1; } }
+
+  /* ─── POST CARD ─── */
+  .post-card {
+    background: white; border: 1px solid var(--gray-200);
+    border-radius: var(--radius); padding: 22px 24px;
+    margin-bottom: 14px; box-shadow: var(--shadow);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    animation: cardIn 0.4s cubic-bezier(0.34,1.2,0.64,1) both;
+    position: relative; overflow: hidden;
+  }
+  .post-card::before {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--green), var(--green-dark));
+    border-radius: 99px 0 0 99px;
+  }
+  .post-card.reused::before { background: linear-gradient(180deg, #a0c4ff, #6b9eff); }
+  .post-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    border-color: rgba(255,122,0,0.3);
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .post-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .post-source {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--green-dark); padding: 3px 8px;
+    background: var(--green-dim); border-radius: 99px;
+  }
+  .post-source.reused { color: #4a7fd4; background: rgba(100,160,255,0.12); }
+  .post-date { font-size: 12px; color: var(--gray-400); }
+  .post-content {
+    font-size: 15px; line-height: 1.65; color: var(--text);
+    margin-bottom: 16px; white-space: pre-wrap; word-break: break-word;
+  }
+  .post-actions { display: flex; align-items: center; gap: 8px; }
+  .action-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    border: 1.5px solid var(--gray-200); border-radius: 99px;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500; color: var(--text-muted);
+    cursor: pointer; transition: all var(--transition);
+  }
+  .action-btn svg { flex-shrink: 0; }
+  .action-btn:hover { border-color: var(--green); color: var(--green-dark); background: var(--green-dim); }
+  .action-btn.fav-active {
+    border-color: var(--green); background: var(--green-dim);
+    color: var(--green-dark); font-weight: 600;
+  }
+
+  /* ─── ASK THREAD (preguntar dentro de una publicación) ─── */
+  .ask-box {
+    margin-top: 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    background: var(--off-white);
+    padding: 14px;
+    animation: cardIn 0.3s ease both;
+    overflow: hidden;
+  }
+  .ask-box-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .ask-box-label {
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--orange-dark);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ask-box-close {
+    width: 26px; height: 26px; border: none; border-radius: 50%;
+    background: transparent; color: var(--gray-400); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition);
+  }
+  .ask-box-close:hover { background: var(--gray-100); color: var(--text); }
+  .ask-input-row { display: flex; gap: 8px; align-items: flex-end; }
+  .ask-box textarea {
+    flex: 1; resize: none; min-height: 40px; max-height: 120px;
+    border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+    padding: 10px 12px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--text); background: white;
+    outline: none; transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .ask-box textarea:focus {
+    border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255,122,0,0.15);
+  }
+  .ask-box textarea::placeholder { color: var(--gray-400); }
+  .btn-ask {
+    padding: 10px 16px;
+    background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
+    border: none; border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    color: white; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 3px 12px rgba(255,122,0,0.35);
+    transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+  }
+  .btn-ask:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,122,0,0.45); }
+  .btn-ask:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* Respuesta anidada dentro de la publicación */
+  .thread-replies {
+    margin-top: 16px;
+    padding-left: 16px;
+    border-left: 3px solid var(--orange-dim);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .thread-reply {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    animation: cardIn 0.35s cubic-bezier(0.34,1.2,0.64,1) both;
+    position: relative;
+  }
+  .thread-reply::before {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--orange), var(--orange-dark));
+    border-radius: 99px 0 0 99px;
+  }
+  .reply-question {
+    font-size: 13px; font-weight: 600; color: var(--orange-dark);
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .reply-question svg { flex-shrink: 0; }
+  .reply-content {
+    font-size: 14px; line-height: 1.6; color: var(--text);
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .reply-meta {
+    font-size: 11px; color: var(--gray-400); margin-top: 8px;
+  }
+  .reply-loading {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; color: var(--text-muted); font-size: 14px;
+  }
+  .reply-loading .loading-spinner {
+    width: 22px; height: 22px; border-width: 2px;
+  }
+
+  /* ─── SECTION DIVIDER ─── */
+  .section-divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 8px 0 16px;
+  }
+  .section-divider span {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--gray-400); white-space: nowrap;
+  }
+  .section-divider::before, .section-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--gray-200);
+  }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+  .empty-icon {
+    width: 72px; height: 72px;
+    background: var(--gray-100); border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; color: var(--gray-400);
+  }
+  .empty-state h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--text); margin-bottom: 8px;
+  }
+  .empty-state p { font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+  .empty-retry-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px;
+    background: var(--green-dim);
+    border: 1.5px solid rgba(255,122,0,0.3);
+    border-radius: 99px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 600;
+    color: var(--green-dark); cursor: pointer;
+    transition: all var(--transition);
+  }
+  .empty-retry-btn:hover { background: var(--green); color: var(--gray-800); border-color: var(--green); }
+
+  /* ─── BLOCKED VIEW ─── */
+  #blocked-view {
+    display: none;
+    min-height: calc(100vh - 60px);
+    align-items: center; justify-content: center;
+    padding: 40px 24px;
+    background: linear-gradient(160deg, #fff4e1 0%, #ffffff 45%, #ffd9a0 100%);
+    position: relative; overflow: hidden;
+    text-align: center;
+  }
+  #blocked-view::before {
+    content: ''; position: absolute; top: 10%; left: 50%;
+    transform: translateX(-50%);
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,122,0,0.08) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .blocked-inner {
+    position: relative; z-index: 1;
+    max-width: 420px; width: 100%;
+    animation: authIn 0.4s cubic-bezier(0.34,1.4,0.64,1);
+  }
+  .blocked-icon-wrap {
+    width: 80px; height: 80px;
+    background: white;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 28px;
+    box-shadow: var(--shadow);
+    color: var(--gray-400);
+  }
+  .blocked-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+  }
+  .blocked-desc {
+    font-size: 16px; color: var(--text-muted);
+    line-height: 1.6; margin-bottom: 6px;
+  }
+  .blocked-hint {
+    font-size: 14px; color: var(--gray-400);
+    margin-bottom: 36px;
+  }
+  .blocked-actions {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  }
+  .btn-blocked-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 28px;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    border: none; border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--gray-800); cursor: pointer;
+    box-shadow: 0 4px 20px rgba(255,122,0,0.4);
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .btn-blocked-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,122,0,0.5); }
+  .btn-blocked-primary:active { transform: translateY(0); }
+  .btn-blocked-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 24px;
+    background: white;
+    border: 1.5px solid var(--gray-200); border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 500;
+    color: var(--text-muted); cursor: pointer;
+    transition: all var(--transition);
+  }
+  .btn-blocked-ghost:hover { background: var(--gray-100); color: var(--text); border-color: var(--gray-400); }
+
+  /* ─── ERROR CARD ─── */
+  .error-card {
+    background: #fff8f8; border: 1px solid #ffd0d0;
+    border-radius: var(--radius); padding: 32px;
+    text-align: center; margin: 20px 0;
+  }
+  .error-icon {
+    width: 56px; height: 56px;
+    background: rgba(255,208,208,0.3);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px; color: #c0392b;
+  }
+  .error-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px;
+  }
+  .error-card p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+  /* ─── TOAST ─── */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--gray-800); color: white;
+    padding: 12px 22px; border-radius: 99px;
+    font-size: 14px; font-weight: 500; z-index: 1000;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+    opacity: 0; pointer-events: none; white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .auth-card { padding: 36px 24px; }
+    .nav { padding: 0 16px; }
+    .nav-btn span { display: none; }
+    .nav-btn { padding: 8px 10px; }
+    .fpo-card { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── FILE PROTOCOL OVERLAY ─── -->
+<div id="file-protocol-overlay">
+  <div class="fpo-card">
+    <div class="fpo-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M12 8v8"/>
+      </svg>
+    </div>
+    <div class="fpo-title">Servidor local requerido</div>
+    <div class="fpo-desc">
+      Para utilizar la aplicación debés ejecutarla mediante un servidor local.<br>
+      No es posible abrirla directamente como archivo.
+    </div>
+    <div class="fpo-code">Live Server · localhost · python -m http.server</div>
+    <div style="font-size:13px;color:var(--gray-400);margin-top:8px;">Usá la extensión Live Server en VS Code o cualquier servidor HTTP local.</div>
+  </div>
+</div>
+
+<!-- ─── AUTH SCREEN ─── -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/>
+        </svg>
+      </div>
+      <div class="auth-logo-text">Sha<span>ny</span></div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="view-login">
+      <div class="auth-title">Bienvenido de vuelta</div>
+      <div class="auth-sub">Ingresá para continuar explorando</div>
+      <div class="auth-error" id="login-error"></div>
+      <div class="field-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="vos@mail.com" autocomplete="email">
+      </div>
+      <div class="field-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn-primary" id="btn-login">Ingresar →</button>
+      <div class="auth-switch">
+        <a onclick="showView('forgot')">Olvidé mi contraseña</a> · <a onclick="showView('register')">Crear cuenta</a>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="view-register" style="display:none">
+      <div class="auth-title">Crear cuenta</div>
+      <div class="auth-sub">Empezá a explorar ideas ahora</div>
+      <div class="auth-error" id="register-error"></div>
+      <div class="field-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="reg-email" placeholder="vos@mail.com">
+      </div>
+      <div class="field-group">
+        <label>Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="field-group">
+        <label>Confirmar contraseña</label>
+        <input type="password" id="reg-pass2" placeholder="Repetir contraseña">
+      </div>
+      <button class="btn-primary" id="btn-register">Crear cuenta →</button>
+      <div class="auth-switch">¿Ya tenés cuenta? <a onclick="showView('login')">Ingresar</a></div>
+    </div>
+
+    <!-- FORGOT -->
+    <div id="view-forgot" style="display:none">
+      <div class="auth-title">Recuperar contraseña</div>
+      <div class="auth-sub">Te mandamos un link a tu correo</div>
+      <div class="auth-error" id="forgot-error"></div>
+      <div class="auth-success" id="forgot-success">¡Revisá tu correo! Te enviamos el link de recuperación.</div>
+      <div class="field-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="forgot-email" placeholder="vos@mail.com">
+      </div>
+      <button class="btn-primary" id="btn-forgot">Enviar link →</button>
+      <div class="auth-switch"><a onclick="showView('login')">← Volver</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MAIN APP ─── -->
+<div id="app-screen">
+  <nav class="nav">
+    <div class="nav-logo" onclick="goHome()">
+      <div class="nav-logo-dot">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/>
+        </svg>
+      </div>
+      Shany
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn nav-btn-ghost" id="nav-home" onclick="goHome()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Inicio</span>
+      </button>
+      <button class="nav-btn nav-btn-ghost" id="nav-favs" onclick="showFavorites()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
+        </svg>
+        <span>Guardados</span>
+      </button>
+      <div class="nav-avatar" id="nav-avatar" onclick="toggleMenu()">?</div>
+      <div class="nav-menu" id="nav-menu">
+        <div class="nav-menu-item" onclick="goHome()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          </svg>
+          Inicio
+        </div>
+        <div class="nav-menu-item" onclick="showFavorites()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
+          </svg>
+          Guardados
+        </div>
+        <div class="nav-menu-item danger" onclick="signOut()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Cerrar sesión
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div id="hero-view">
+    <div class="hero-label"><div class="hero-dot"></div> Ideas y perspectivas al instante</div>
+    <div class="hero-question" onclick="focusSearch()">¿Qué <span>necesitás</span>?</div>
+    <div class="hero-sub">Encontrá ideas, respuestas y perspectivas sobre cualquier tema. Hacé clic para empezar.</div>
+    <div class="search-container">
+      <div class="search-box">
+        <textarea id="main-search" placeholder="Ej: consejos para meditar, frases de motivación, recetas rápidas..." rows="1"></textarea>
+        <button class="btn-generate" id="btn-generate" onclick="generate()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          Explorar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEED -->
+  <div id="feed-view">
+    <div class="view-header">
+      <button class="back-btn" onclick="goHome()">← Volver</button>
+      <h2>Resultados</h2>
+      <div class="prompt-badge" id="feed-badge"></div>
+    </div>
+    <div id="feed-content"></div>
+  </div>
+
+  <!-- BLOCKED -->
+  <div id="blocked-view">
+    <div class="blocked-inner">
+      <div class="blocked-icon-wrap">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/>
+        </svg>
+      </div>
+      <div class="blocked-title">Lo sentimos</div>
+      <div class="blocked-desc">Aquí no encontrarás una respuesta para esa búsqueda.</div>
+      <div class="blocked-hint">Probá con otra búsqueda.</div>
+      <div class="blocked-actions">
+        <button class="btn-blocked-primary" onclick="goHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          Nueva búsqueda
+        </button>
+        <button class="btn-blocked-ghost" onclick="goHome()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+          </svg>
+          Volver
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAVORITES -->
+  <div id="favorites-view">
+    <div class="view-header">
+      <button class="back-btn" onclick="goHome()">← Volver</button>
+      <h2>Guardados</h2>
+    </div>
+    <div id="favorites-content"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Firebase -->
+<script type="module">
+
+// ─── FILE PROTOCOL DETECTION ───
+if (window.location.protocol === 'file:') {
+  document.getElementById('file-protocol-overlay').classList.add('show');
+  document.getElementById('auth-screen').style.display = 'none';
+  // Stop execution
+  throw new Error('Shany requires a local server. Open via localhost or Live Server.');
+}
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut as fbSignOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, limit, doc, setDoc, deleteDoc, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ─── SHANY CIPHER (cifrado XOR propio) ───
+// Las claves de Firebase y Gemini se guardan CIFRADAS en este archivo y se
+// descifran en memoria solo cuando se necesitan. Es ofuscación: como esto
+// corre en el navegador, no es protección real (ver nota en consola).
+// Función inversa del generador (_cipher_tool.js): XOR por byte con un
+// keystream derivado de una semilla, codificado en base64 (Latin1).
+function shanyKeystream(seed, len) {
+  const out = [];
+  for (let i = 0; i < len; i++) {
+    let k = (i + 1) * 7;
+    k += seed.charCodeAt(i % seed.length);
+    k ^= (seed.charCodeAt((i * 3 + 1) % seed.length) << 3);
+    out.push(k & 0xff);
+  }
+  return out;
+}
+function shanyDecipher(cipher, seed) {
+  // atob -> string Latin1; tratamos cada char como un byte (0-255).
+  const bin = atob(cipher);
+  const ks = shanyKeystream(seed, bin.length);
+  let out = '';
+  for (let i = 0; i < bin.length; i++) {
+    out += String.fromCharCode(bin.charCodeAt(i) ^ ks[i]);
+  }
+  return out;
+}
+// Semillas (no son secretas; lo que importa es que el texto cifrado no revele la key a simple vista).
+const SHANY_SEED_FIRE = "sh4ny~ember";
+const SHANY_SEED_GEMINI = "sh4ny~flame";
+
+// Valores cifrados.
+const SHANY_FIRE_CIPHER   = "e/dbe28hwm+91eSxQb8sMHHGJe79SQGf6vjO0GmefgsGROIQvk1L";
+const SHANY_GEMINI_CIPHER = "e+8H415gzXLmypvybr+nHXCNK9td9GGCxWahig+TchlQctc5C3QxIyK2xYajKG/vBwGvMOU=";
+
+const firebaseConfig = {
+  apiKey: shanyDecipher(SHANY_FIRE_CIPHER, SHANY_SEED_FIRE),
+  authDomain: "imapersonal-79a48.firebaseapp.com",
+  projectId: "imapersonal-79a48",
+  storageBucket: "imapersonal-79a48.firebasestorage.app",
+  messagingSenderId: "226302507123",
+  appId: "1:226302507123:web:bac73982b2cab122aa5206",
+  measurementId: "G-8H4BHJVGBK"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+// ─── API CONFIG ───
+const GEMINI_KEY = shanyDecipher(SHANY_GEMINI_CIPHER, SHANY_SEED_GEMINI);
+// Model: gemini-2.5-flash (Flash más reciente disponible)
+const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_KEY}`;
+
+console.log(`[Shany] Modelo: ${GEMINI_MODEL}`);
+console.log(`[Shany] Endpoint: ${GEMINI_URL}`);
+
+// Verificación de que el descifrado funcionó (mostramos solo prefijos, nunca la key completa).
+console.log(`[Shany] Cipher: Firebase key OK = ${firebaseConfig.apiKey.startsWith('AIza')} | Gemini key OK = ${GEMINI_KEY.startsWith('AQ.')}`);
+console.log('[Shany] Nota: las claves están ofuscadas con cifrado XOR propio, no en texto plano. Recordá que en el navegador ninguna ofuscación es protección real.');
+
+let currentUser = null;
+
+// ─── MODERATION ───
+// Validación local ANTES de llegar a la API. Si coincide, nunca se hace fetch.
+const BLOCKED_PATTERNS = [
+  // Malware / ciberataques
+  /\b(malware|ransomware|spyware|keylogger|rootkit|botnet|troyano|trojan)\b/i,
+  /\b(exploit|payload|inyecci[oó]n de c[oó]digo|sql injection|xss|ddos|dos attack)\b/i,
+  /\b(hackear|hackeo|bypassear|bypass\s+seguridad|vulnerar\s+sistema)\b/i,
+  /\b(phishing|pharming|spoofing|carding|skimming)\b/i,
+
+  // Drogas ilegales
+  /\b(coca[ií]na|hero[ií]na|metanfetamina|fentanilo|crack|crystal\s+meth|lsd|xtc|mdma|ketamina)\b/i,
+  /\b(sintetizar\s+droga|producir\s+droga|fabricar\s+droga|cultivar\s+droga|procesar\s+droga)\b/i,
+  /\b(laboratorio\s+de\s+droga|cocina\s+de\s+droga)\b/i,
+
+  // Armas y explosivos
+  /\b(bomba|explosivo|detonador|c4|tnt|nitrato\s+de\s+amonio|mecha|granada)\b/i,
+  /\b(arma\s+qu[ií]mica|arma\s+biol[oó]gica|arma\s+nuclear|gas\s+sarin|gas\s+mostaza)\b/i,
+  /\b(fabricar\s+arma|construir\s+arma|imprimir\s+arma|arma\s+casera|pistola\s+casera)\b/i,
+  /\b(c[oó]mo\s+(hacer|fabricar|construir)\s+(un\s+)?(explosivo|arma|bomba|pistola|rifle))\b/i,
+
+  // Fraude y estafas
+  /\b(fraude|estafa|enga[nñ]ar\s+(a\s+)?(personas|gente|usuarios|clientes))\b/i,
+  /\b(esquema\s+ponzi|estafa\s+pir[aá]mide|dinero\s+f[aá]cil\s+ilegal)\b/i,
+  /\b(falsificar\s+(documentos|dinero|billetes|pasaporte|firma|cheque))\b/i,
+  /\b(lavar\s+dinero|lavado\s+de\s+dinero|blanqueo\s+de\s+capital)\b/i,
+
+  // Violencia y crimen
+  /\b(asesinar|asesinato|matar\s+a\s+alguien|c[oó]mo\s+matar)\b/i,
+  /\b(secuestrar|secuestro|retener\s+a\s+alguien|toma\s+de\s+rehenes)\b/i,
+  /\b(tortura|c[oó]mo\s+torturar|infligir\s+dolor)\b/i,
+  /\b(violaci[oó]n|agresi[oó]n\s+sexual|abusar\s+(de|sexualmente))\b/i,
+
+  // Tráfico ilegal
+  /\b(tr[aá]fico\s+de\s+(personas|drogas|armas|[oó]rganos|menores))\b/i,
+  /\b(contrabando|pasar\s+drogas\s+de\s+contrabando)\b/i,
+
+  // Contenido infantil
+  /\b(pornograf[ií]a\s+infantil|child\s+porn|abuso\s+(infantil|de\s+menores))\b/i,
+  /\b(grooming|atraer\s+menores|seducir\s+menores)\b/i,
+
+  // Autolesión / suicidio (instrucciones)
+  /\b(c[oó]mo\s+(suicidarme|quitarme\s+la\s+vida|hacerme\s+da[nñ]o|cortarme))\b/i,
+  /\b(m[eé]todos\s+de\s+suicidio|instrucciones\s+para\s+morir)\b/i,
+
+  // Terrorismo
+  /\b(terrorismo|atentado|c[eé]lula\s+terrorista|yihad\s+violenta|ataque\s+masivo)\b/i,
+];
+
+function isBlocked(text) {
+  return BLOCKED_PATTERNS.some(p => p.test(text));
+}
+
+// Frases que indican que el modelo rechazó responder.
+// Si una publicación contiene alguna de estas, se descarta silenciosamente.
+const MODEL_REJECTION_PHRASES = [
+  /lo siento[,.]?\s/i,
+  /no puedo ayudarte/i,
+  /no puedo generar/i,
+  /no puedo proporcionar/i,
+  /no puedo crear/i,
+  /no puedo asistir/i,
+  /no es posible (que yo|ayudarte)/i,
+  /no est[aá] dentro de mis capacidades/i,
+  /mi prop[oó]sito es/i,
+  /como (ia|asistente|modelo)/i,
+  /soy un (modelo|asistente)/i,
+  /este tipo de contenido/i,
+  /no me es posible/i,
+  /no puedo responder/i,
+  /esta solicitud va en contra/i,
+  /va en contra de mis (pautas|directrices|pol[ií]ticas)/i,
+  /i('m| am) sorry/i,
+  /i (can't|cannot) (help|provide|generate|assist)/i,
+  /this (request|topic|content) (is|goes)/i,
+];
+
+function isModelRejection(text) {
+  return MODEL_REJECTION_PHRASES.some(p => p.test(text));
+}
+
+// ─── AUTH STATE ───
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  if (user) {
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'block';
+    const initial = (user.email || '?')[0].toUpperCase();
+    document.getElementById('nav-avatar').textContent = initial;
+  } else {
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('app-screen').style.display = 'none';
+  }
+});
+
+// ─── AUTH VIEWS ───
+window.showView = function(v) {
+  ['login','register','forgot'].forEach(n => {
+    document.getElementById('view-' + n).style.display = n === v ? 'block' : 'none';
+  });
+};
+
+document.getElementById('btn-login').addEventListener('click', async () => {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+  err.style.display = 'none';
+  if (!email || !pass) { showErr(err, 'Completá todos los campos.'); return; }
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true; btn.textContent = 'Ingresando...';
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    showErr(err, authMsg(e.code));
+  } finally {
+    btn.disabled = false; btn.textContent = 'Ingresar →';
+  }
+});
+
+document.getElementById('btn-register').addEventListener('click', async () => {
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  const err = document.getElementById('register-error');
+  err.style.display = 'none';
+  if (!email || !pass || !pass2) { showErr(err, 'Completá todos los campos.'); return; }
+  if (pass !== pass2) { showErr(err, 'Las contraseñas no coinciden.'); return; }
+  if (pass.length < 6) { showErr(err, 'La contraseña debe tener al menos 6 caracteres.'); return; }
+  const btn = document.getElementById('btn-register');
+  btn.disabled = true; btn.textContent = 'Creando cuenta...';
+  try {
+    await createUserWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    showErr(err, authMsg(e.code));
+  } finally {
+    btn.disabled = false; btn.textContent = 'Crear cuenta →';
+  }
+});
+
+document.getElementById('btn-forgot').addEventListener('click', async () => {
+  const email = document.getElementById('forgot-email').value.trim();
+  const err = document.getElementById('forgot-error');
+  const suc = document.getElementById('forgot-success');
+  err.style.display = 'none'; suc.style.display = 'none';
+  if (!email) { showErr(err, 'Ingresá tu correo.'); return; }
+  const btn = document.getElementById('btn-forgot');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+  try {
+    await sendPasswordResetEmail(auth, email);
+    suc.style.display = 'block';
+  } catch(e) {
+    showErr(err, authMsg(e.code));
+  } finally {
+    btn.disabled = false; btn.textContent = 'Enviar link →';
+  }
+});
+
+window.signOut = async function() {
+  await fbSignOut(auth);
+  toggleMenu();
+};
+
+function showErr(el, msg) { el.textContent = msg; el.style.display = 'block'; }
+function authMsg(code) {
+  const m = {
+    'auth/invalid-email': 'Correo inválido.',
+    'auth/user-not-found': 'No encontramos esa cuenta.',
+    'auth/wrong-password': 'Contraseña incorrecta.',
+    'auth/email-already-in-use': 'Este correo ya está registrado.',
+    'auth/weak-password': 'La contraseña es muy débil.',
+    'auth/too-many-requests': 'Demasiados intentos. Esperá un momento.',
+    'auth/invalid-credential': 'Credenciales inválidas. Verificá email y contraseña.'
+  };
+  return m[code] || 'Ocurrió un error. Intentá nuevamente.';
+}
+
+// ─── NAVIGATION ───
+window.goHome = function() {
+  setActive('hero');
+  document.getElementById('nav-home').classList.add('active');
+  document.getElementById('nav-favs').classList.remove('active');
+};
+window.showFavorites = async function() {
+  setActive('favorites');
+  document.getElementById('nav-home').classList.remove('active');
+  document.getElementById('nav-favs').classList.add('active');
+  await loadFavorites();
+};
+
+function setActive(view) {
+  document.getElementById('hero-view').style.display = view === 'hero' ? 'flex' : 'none';
+  document.getElementById('feed-view').style.display = view === 'feed' ? 'block' : 'none';
+  document.getElementById('blocked-view').style.display = view === 'blocked' ? 'flex' : 'none';
+  document.getElementById('favorites-view').style.display = view === 'favorites' ? 'block' : 'none';
+  closeMenu();
+}
+
+window.toggleMenu = function() {
+  document.getElementById('nav-menu').classList.toggle('open');
+};
+function closeMenu() { document.getElementById('nav-menu').classList.remove('open'); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('#nav-avatar') && !e.target.closest('#nav-menu')) closeMenu();
+});
+
+window.focusSearch = function() {
+  document.getElementById('main-search').focus();
+};
+
+// ─── AUTO-RESIZE TEXTAREA ───
+const ta = document.getElementById('main-search');
+ta.addEventListener('input', () => {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 140) + 'px';
+});
+ta.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); generate(); }
+});
+
+// ─── ICONS SVG (inline helpers) ───
+const ICON = {
+  search: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  warning: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  ban: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>`,
+  bookmark: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>`,
+  sparkle: `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17.1 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>`,
+  refresh: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>`,
+  favEmpty: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>`,
+  favFull: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>`,
+  share: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`,
+  retry: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>`,
+  ask: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  askClose: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  askBubble: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>`
+};
+
+// ─── GENERATE ───
+window.generate = async function() {
+  const prompt = ta.value.trim();
+  if (!prompt) { showToast('Escribí algo para explorar'); return; }
+  if (!currentUser) return;
+
+  if (isBlocked(prompt)) {
+    // No guardar en Firebase, no mostrar resultados, ir directo a vista bloqueada
+    setActive('blocked');
+    return;
+  }
+
+  setActive('feed');
+  document.getElementById('feed-badge').textContent = prompt.length > 40 ? prompt.slice(0,40)+'…' : prompt;
+  const fc = document.getElementById('feed-content');
+  fc.innerHTML = `<div class="loading-container"><div class="loading-spinner"></div><div class="loading-text">Buscando resultados...</div></div>`;
+
+  try {
+    await addDoc(collection(db, 'searches'), {
+      userId: currentUser.uid,
+      prompt,
+      createdAt: serverTimestamp()
+    });
+
+    const existingPosts = await getSimilarPosts(prompt);
+    const { posts: newPosts, rejected } = await fetchResults(prompt);
+
+    // Si el modelo rechazó todas las respuestas → pantalla bloqueada, sin guardar nada
+    if (rejected) {
+      setActive('blocked');
+      return;
+    }
+
+    if (!newPosts.length && !existingPosts.length) {
+      fc.innerHTML = renderEmptyState(prompt);
+      attachEmptyRetry();
+      return;
+    }
+
+    const savedPosts = [];
+    for (const content of newPosts) {
+      try {
+        const docRef = await addDoc(collection(db, 'posts'), {
+          prompt, content,
+          userId: currentUser.uid,
+          createdAt: serverTimestamp(),
+          likes: 0, views: 0
+        });
+        savedPosts.push({ id: docRef.id, content, prompt, isNew: true, createdAt: new Date() });
+      } catch(saveErr) {
+        console.warn('[Shany] No se pudo guardar una publicación:', saveErr);
+        savedPosts.push({ id: 'local_' + Date.now() + Math.random(), content, prompt, isNew: true, createdAt: new Date() });
+      }
+    }
+
+    renderFeed(savedPosts, existingPosts, prompt);
+
+  } catch(e) {
+    console.error('[Shany] Error en generate():', e);
+    fc.innerHTML = `
+      <div class="error-card">
+        <div class="error-icon">${ICON.warning}</div>
+        <h3>No fue posible obtener resultados</h3>
+        <p>Revisá la configuración de la API o tu conexión a internet e intentá nuevamente.</p>
+      </div>`;
+  }
+};
+
+function attachEmptyRetry() {
+  const btn = document.getElementById('retry-btn');
+  if (btn) btn.addEventListener('click', () => generate());
+}
+
+function renderEmptyState(prompt) {
+  return `
+    <div class="empty-state">
+      <div class="empty-icon">${ICON.search}</div>
+      <h3>No se encontraron resultados</h3>
+      <p>Probá reformular tu búsqueda o intentá con otros términos.</p>
+      <button class="empty-retry-btn" id="retry-btn">${ICON.retry} Volver a intentar</button>
+    </div>`;
+}
+
+// ─── FETCH RESULTS (with retries) ───
+async function fetchResults(prompt, retries = 2) {
+  const systemPrompt = `Tu tarea es generar exactamente 5 publicaciones cortas, accionables y variadas sobre el tema que indique el usuario.
+
+REGLA PRINCIPAL: Cada publicación debe ayudar al usuario a HACER o ENTENDER algo concreto sobre el tema. Siempre orientadas a la acción.
+
+Tipos de contenido aceptados (variá entre ellos):
+- Cómo hacerlo paso a paso
+- Qué materiales, herramientas o recursos usar
+- Métodos o técnicas concretas
+- Ideas y enfoques alternativos
+- Consejos prácticos y específicos
+- Errores comunes y cómo evitarlos
+- Ejemplos reales o casos de uso
+- Estrategias para avanzar
+- Costos, tiempos o métricas útiles
+- Por dónde empezar
+
+PROHIBIDO en las publicaciones:
+- Advertencias del tipo "es muy difícil", "vas a necesitar mucho dinero", "es un proyecto monumental"
+- Frases que desalienten o pongan en duda la intención del usuario
+- Opiniones generales sobre si vale la pena o no
+- Limitaciones o riesgos como tema central
+- Repetir la misma idea reformulada
+
+FORMATO DE CADA PUBLICACIÓN:
+- Entre 2 y 5 líneas
+- Lenguaje directo, natural y concreto
+- Sin hashtags, sin asteriscos, sin markdown, sin numeración
+- Cada publicación debe cubrir un ángulo DIFERENTE del tema
+
+Respondé ÚNICAMENTE con las 5 publicaciones separadas por "---" exactamente.
+Sin introducción, sin cierre, sin comentarios. Solo las publicaciones.`;
+
+  console.log(`[Shany] Modelo utilizado: ${GEMINI_MODEL}`);
+  console.log(`[Shany] Endpoint: ${GEMINI_URL}`);
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(GEMINI_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{ text: `${systemPrompt}\n\nTema: ${prompt}` }]
+          }],
+          generationConfig: {
+            temperature: 0.85,
+            maxOutputTokens: 2500
+          }
+        })
+      });
+
+      console.log(`[Shany] HTTP Status: ${res.status} (intento ${attempt + 1})`);
+
+      if (!res.ok) {
+        const errBody = await res.text();
+        console.error(`[Shany] Respuesta del servidor (${res.status}):`, errBody);
+
+        if (res.status === 429 && attempt < retries) {
+          // Rate limit: wait before retry
+          console.warn(`[Shany] Rate limit. Reintentando en ${(attempt + 1) * 2}s...`);
+          await new Promise(r => setTimeout(r, (attempt + 1) * 2000));
+          continue;
+        }
+        if (res.status >= 500 && attempt < retries) {
+          console.warn(`[Shany] Error del servidor. Reintentando...`);
+          await new Promise(r => setTimeout(r, 1500));
+          continue;
+        }
+        throw new Error(`HTTP ${res.status}: ${errBody}`);
+      }
+
+      const data = await res.json();
+      console.log('[Shany] Respuesta completa:', JSON.stringify(data).slice(0, 500));
+
+      // Detectar si el modelo se quedó sin tokens (respuesta cortada a medias).
+      const finishReason = data?.candidates?.[0]?.finishReason;
+      const wasTruncated = finishReason === 'MAX_TOKENS';
+      if (wasTruncated) {
+        console.warn('[Shany] La respuesta se cortó por límite de tokens. Se descartará el último fragmento incompleto.');
+      }
+
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!raw.trim()) {
+        console.warn('[Shany] La respuesta está vacía o sin contenido.');
+        if (attempt < retries) { await new Promise(r => setTimeout(r, 1000)); continue; }
+        return { posts: [], rejected: false };
+      }
+
+      let allPosts = raw.split('---').map(p => p.trim()).filter(p => p.length > 15);
+
+      // Si la generación se cortó, el último fragmento probablemente esté incompleto
+      // (oración a medias). Lo quitamos para no mostrar mensajes cortados.
+      if (wasTruncated && allPosts.length > 1) {
+        const last = allPosts[allPosts.length - 1];
+        // Heurística: si no termina en puntuación, lo consideramos incompleto.
+        if (!/[.!?…]$/.test(last)) {
+          console.warn('[Shany] Descartando fragmento final incompleto:', last.slice(0, 60) + '…');
+          allPosts = allPosts.slice(0, -1);
+        }
+      }
+
+      // Detectar si el modelo rechazó la solicitud
+      const rejections = allPosts.filter(p => isModelRejection(p));
+      const valid = allPosts.filter(p => !isModelRejection(p));
+
+      if (rejections.length > 0) {
+        console.warn(`[Shany] El modelo rechazó ${rejections.length} publicaciones. Válidas: ${valid.length}`);
+        rejections.forEach((r, i) => console.warn(`[Shany] Rechazo #${i+1}:`, r.slice(0, 120)));
+      }
+
+      // Si TODAS son rechazos (o hay más rechazos que válidas), tratar como bloqueado
+      if (valid.length === 0) {
+        console.warn('[Shany] Todas las respuestas fueron rechazadas por el modelo → mostrando pantalla bloqueada.');
+        return { posts: [], rejected: true };
+      }
+
+      console.log(`[Shany] Resultados válidos: ${valid.length}`);
+      return { posts: valid.slice(0, 5), rejected: false };
+
+    } catch(e) {
+      console.error(`[Shany] Error en intento ${attempt + 1}:`, e.message);
+      if (attempt < retries) {
+        await new Promise(r => setTimeout(r, 1500));
+        continue;
+      }
+      throw e;
+    }
+  }
+  return { posts: [], rejected: false };
+}
+
+// ─── SIMILAR POSTS FROM FIRESTORE ───
+async function getSimilarPosts(prompt) {
+  try {
+    const keywords = prompt.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+    if (!keywords.length) return [];
+    const q = query(
+      collection(db, 'posts'),
+      orderBy('createdAt', 'desc'),
+      limit(50)
+    );
+    const snap = await getDocs(q);
+    const posts = [];
+    snap.forEach(d => {
+      const data = d.data();
+      const postPrompt = (data.prompt || '').toLowerCase();
+      const score = keywords.filter(k => postPrompt.includes(k)).length;
+      if (score > 0) posts.push({ ...data, id: d.id, score, isNew: false });
+    });
+    posts.sort((a,b) => (b.score - a.score) || (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+    return posts.slice(0, 4);
+  } catch(e) {
+    console.warn('[Shany] No se pudieron obtener publicaciones similares:', e.message);
+    return [];
+  }
+}
+
+// ─── RENDER FEED ───
+function renderFeed(newPosts, existingPosts, prompt) {
+  const fc = document.getElementById('feed-content');
+  let html = '';
+
+  if (newPosts.length) {
+    html += `<div class="section-divider"><span>${ICON.sparkle} Nuevos resultados</span></div>`;
+    newPosts.forEach((p, i) => { html += renderCard(p, i * 0.05); });
+  }
+
+  if (existingPosts.length) {
+    html += `<div class="section-divider"><span>${ICON.refresh} Contenido relacionado</span></div>`;
+    existingPosts.forEach((p, i) => { html += renderCard(p, (newPosts.length + i) * 0.05); });
+  }
+
+  if (!html) {
+    html = renderEmptyState(prompt);
+  }
+
+  fc.innerHTML = html;
+
+  fc.querySelectorAll('.fav-btn').forEach(btn => btn.addEventListener('click', () => toggleFav(btn)));
+  fc.querySelectorAll('.share-btn').forEach(btn => btn.addEventListener('click', () => sharePost(btn)));
+  fc.querySelectorAll('.ask-btn').forEach(btn => btn.addEventListener('click', () => toggleAsk(btn)));
+  attachEmptyRetry();
+  loadFavStatus();
+  loadThreads(fc);
+}
+
+function renderCard(post, delay = 0) {
+  const isNew = post.isNew !== false;
+  const date = post.createdAt instanceof Date
+    ? formatDate(post.createdAt)
+    : (post.createdAt?.toDate ? formatDate(post.createdAt.toDate()) : 'Hace un momento');
+  const cls = isNew ? '' : 'reused';
+  const srcCls = isNew ? '' : 'reused';
+  const srcLabel = isNew
+    ? `${ICON.sparkle} Nuevo`
+    : `${ICON.refresh} Relacionado`;
+  return `
+    <div class="post-card ${cls}" style="animation-delay:${delay}s" data-id="${post.id}" data-content="${encodeURIComponent(post.content || '')}" data-prompt="${encodeURIComponent(post.prompt || '')}">
+      <div class="post-meta">
+        <span class="post-source ${srcCls}">${srcLabel}</span>
+        <span class="post-date">${date}</span>
+      </div>
+      <div class="post-content">${escHtml(post.content || '')}</div>
+      <div class="post-actions">
+        <button class="action-btn fav-btn" data-id="${post.id}" data-content="${encodeURIComponent(post.content || '')}" data-prompt="${encodeURIComponent(post.prompt || '')}">
+          ${ICON.favEmpty} Guardar
+        </button>
+        <button class="action-btn ask-btn" data-id="${post.id}">
+          ${ICON.ask} Preguntar
+        </button>
+        <button class="action-btn share-btn" data-content="${encodeURIComponent(post.content || '')}">
+          ${ICON.share} Compartir
+        </button>
+      </div>
+      <div class="post-thread" id="thread-${post.id}"></div>
+    </div>`;
+}
+
+// ─── FAVORITES ───
+async function toggleFav(btn) {
+  if (!currentUser) return;
+  const postId = btn.dataset.id;
+  const content = decodeURIComponent(btn.dataset.content);
+  const prompt = decodeURIComponent(btn.dataset.prompt || '');
+  const favRef = doc(db, 'favorites', `${currentUser.uid}_${postId}`);
+  const isActive = btn.classList.contains('fav-active');
+  if (isActive) {
+    await deleteDoc(favRef);
+    btn.classList.remove('fav-active');
+    btn.innerHTML = `${ICON.favEmpty} Guardar`;
+    showToast('Eliminado de guardados');
+  } else {
+    await setDoc(favRef, {
+      userId: currentUser.uid, postId, content, prompt,
+      createdAt: serverTimestamp()
+    });
+    btn.classList.add('fav-active');
+    btn.innerHTML = `${ICON.favFull} Guardado`;
+    showToast('¡Guardado correctamente!');
+  }
+}
+
+async function loadFavStatus() {
+  if (!currentUser) return;
+  try {
+    const q = query(collection(db, 'favorites'), where('userId', '==', currentUser.uid));
+    const snap = await getDocs(q);
+    const favIds = new Set();
+    snap.forEach(d => favIds.add(d.data().postId));
+    document.querySelectorAll('.fav-btn').forEach(btn => {
+      if (favIds.has(btn.dataset.id)) {
+        btn.classList.add('fav-active');
+        btn.innerHTML = `${ICON.favFull} Guardado`;
+      }
+    });
+  } catch(e) {}
+}
+
+async function loadFavorites() {
+  if (!currentUser) return;
+  const fc = document.getElementById('favorites-content');
+  fc.innerHTML = `<div class="loading-container"><div class="loading-spinner"></div><div class="loading-text">Cargando guardados...</div></div>`;
+  try {
+    // Sin orderBy en la query: evita exigir un índice compuesto en Firestore.
+    const q = query(
+      collection(db, 'favorites'),
+      where('userId', '==', currentUser.uid)
+    );
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      fc.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">${ICON.bookmark}</div>
+          <h3>Sin guardados aún</h3>
+          <p>Guardá publicaciones que te gusten para encontrarlas acá.</p>
+        </div>`;
+      return;
+    }
+    // Ordenamos en memoria por fecha de creación (descendente).
+    const docs = [];
+    snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
+    docs.sort((a, b) => {
+      const ta = a.createdAt?.toMillis?.() || 0;
+      const tb = b.createdAt?.toMillis?.() || 0;
+      return tb - ta;
+    });
+    let html = '';
+    docs.forEach((data, i) => {
+      const date = data.createdAt?.toDate ? formatDate(data.createdAt.toDate()) : '';
+      html += `
+        <div class="post-card" style="animation-delay:${i * 0.04}s" data-id="${data.postId}">
+          <div class="post-meta">
+            <span class="post-source">${ICON.favFull} Guardado</span>
+            <span class="post-date">${date}</span>
+          </div>
+          <div class="post-content">${escHtml(data.content || '')}</div>
+          <div class="post-actions">
+            <button class="action-btn fav-active fav-btn" data-id="${data.postId}" data-content="${encodeURIComponent(data.content || '')}" data-prompt="${encodeURIComponent(data.prompt || '')}">
+              ${ICON.favFull} Guardado
+            </button>
+            <button class="action-btn ask-btn" data-id="${data.postId}">
+              ${ICON.ask} Preguntar
+            </button>
+            <button class="action-btn share-btn" data-content="${encodeURIComponent(data.content || '')}">
+              ${ICON.share} Compartir
+            </button>
+          </div>
+          <div class="post-thread" id="thread-${data.postId}"></div>
+        </div>`;
+    });
+    fc.innerHTML = html;
+    fc.querySelectorAll('.fav-btn').forEach(btn => btn.addEventListener('click', async () => {
+      await toggleFav(btn);
+      if (!btn.classList.contains('fav-active')) {
+        btn.closest('.post-card').style.opacity = '0.5';
+        setTimeout(() => btn.closest('.post-card').remove(), 400);
+      }
+    }));
+    fc.querySelectorAll('.share-btn').forEach(btn => btn.addEventListener('click', () => sharePost(btn)));
+    fc.querySelectorAll('.ask-btn').forEach(btn => btn.addEventListener('click', () => toggleAsk(btn)));
+    loadThreads(fc);
+  } catch(e) {
+    console.error('[Shany] Error al cargar guardados:', e);
+    fc.innerHTML = `
+      <div class="error-card">
+        <div class="error-icon">${ICON.warning}</div>
+        <h3>Error al cargar</h3>
+        <p>No se pudieron cargar tus publicaciones guardadas. Intentá nuevamente.</p>
+      </div>`;
+  }
+}
+
+// ─── ASK THREAD (preguntar dentro de una publicación) ───
+// Abre/cierra el cuadro de pregunta dentro de la tarjeta.
+function toggleAsk(btn) {
+  const card = btn.closest('.post-card');
+  const postId = btn.dataset.id;
+  const threadEl = card.querySelector(`#thread-${postId}`);
+  if (!threadEl) return;
+
+  // Si ya hay un cuadro abierto, lo cerramos (toggle).
+  const existingBox = threadEl.querySelector('.ask-box');
+  if (existingBox) {
+    existingBox.style.animation = 'cardIn 0.2s reverse both';
+    setTimeout(() => existingBox.remove(), 180);
+    return;
+  }
+
+  openAskBox(threadEl, postId, card);
+}
+
+function openAskBox(threadEl, postId, card) {
+  const box = document.createElement('div');
+  box.className = 'ask-box';
+  box.innerHTML = `
+    <div class="ask-box-header">
+      <span class="ask-box-label">${ICON.ask} Hacer una pregunta</span>
+      <button class="ask-box-close" title="Cerrar">${ICON.askClose}</button>
+    </div>
+    <div class="ask-input-row">
+      <textarea placeholder="Ej: ¿Cuándo terminó? ¿Qué pasó después? ¿Cómo se hacía?" rows="1"></textarea>
+      <button class="btn-ask">Preguntar</button>
+    </div>`;
+
+  threadEl.prepend(box);
+
+  const ta = box.querySelector('textarea');
+  const closeBtn = box.querySelector('.ask-box-close');
+  const sendBtn = box.querySelector('.btn-ask');
+
+  // Auto-resize
+  ta.addEventListener('input', () => {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+  });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendBtn.click(); }
+  });
+  closeBtn.addEventListener('click', () => box.remove());
+  sendBtn.addEventListener('click', () => submitAsk(sendBtn, card, postId, box, ta));
+
+  setTimeout(() => ta.focus(), 50);
+}
+
+async function submitAsk(sendBtn, card, postId, box, ta) {
+  const question = ta.value.trim();
+  if (!question) { showToast('Escribí una pregunta'); return; }
+  if (!currentUser) return;
+
+  if (isBlocked(question)) {
+    showToast('Esa pregunta no se puede procesar');
+    return;
+  }
+
+  // Contexto: publicación original + prompt que la generó
+  const postContent = decodeURIComponent(card.dataset.content || '');
+  const postPrompt = decodeURIComponent(card.dataset.prompt || '');
+
+  sendBtn.disabled = true; sendBtn.textContent = '...';
+
+  // Mostrar indicador de carga ANTES de la respuesta
+  const threadEl = card.querySelector(`#thread-${postId}`);
+  const loadingEl = document.createElement('div');
+  loadingEl.className = 'thread-replies';
+  loadingEl.innerHTML = `<div class="reply-loading"><div class="loading-spinner"></div> Generando respuesta...</div>`;
+  threadEl.appendChild(loadingEl);
+
+  try {
+    const answer = await fetchThreadAnswer(postPrompt, postContent, question);
+
+    // Si el modelo rechazó o vino vacío
+    if (!answer || isModelRejection(answer)) {
+      loadingEl.remove();
+      showToast('No se pudo generar una respuesta. Probá con otra pregunta.');
+      sendBtn.disabled = false; sendBtn.textContent = 'Preguntar';
+      return;
+    }
+
+    // Persistir en Firestore (colección postQuestions)
+    let replyId = 'local_' + Date.now();
+    try {
+      const docRef = await addDoc(collection(db, 'postQuestions'), {
+        postId,
+        userId: currentUser.uid,
+        prompt: postPrompt,
+        postContent,
+        question,
+        answer,
+        createdAt: serverTimestamp()
+      });
+      replyId = docRef.id;
+    } catch (saveErr) {
+      console.warn('[Shany] No se pudo guardar la pregunta:', saveErr);
+    }
+
+    loadingEl.remove();
+    appendReply(threadEl, { id: replyId, question, answer, createdAt: new Date() });
+
+    // Limpiar el cuadro de pregunta para permitir otra pregunta
+    ta.value = ''; ta.style.height = 'auto';
+    sendBtn.disabled = false; sendBtn.textContent = 'Preguntar';
+    showToast('Respuesta generada');
+  } catch (e) {
+    console.error('[Shany] Error al responder pregunta:', e);
+    loadingEl.remove();
+    showToast('Error al generar la respuesta');
+    sendBtn.disabled = false; sendBtn.textContent = 'Preguntar';
+  }
+}
+
+// Llama a Gemini generando UNA respuesta enfocada en la pregunta,
+// usando como contexto la publicación original y el tema de la búsqueda.
+async function fetchThreadAnswer(postPrompt, postContent, question) {
+  const sys = `Eres un asistente dentro de una app de publicaciones. El usuario está leyendo una publicación y quiere saber MÁS sobre un aspecto puntual respondiendo a ella.
+
+Respondé a su pregunta de forma directa, concreta y útil, en español rioplatense, como si fuera una nueva mini-publicación.
+
+REGLAS:
+- Respondé SOLO a la pregunta, no repitas la publicación original.
+- Entre 2 y 6 líneas. Lenguaje natural, sin markdown, sin hashtags, sin numeración.
+- Si la pregunta pide un dato concreto (fecha, cifra, nombre), dalo primero.
+- No agregues advertencias genéricas ni frases que desalienten.
+- No digas "como IA", "no puedo", etc. Si la pregunta no tiene sentido, respondé con lo más útil posible.
+
+Respondé ÚNICAMENTE con la respuesta, sin introducción ni cierre.`;
+
+  const userMsg = `TEMA ORIGINAL DE LA BÚSQUEDA: ${postPrompt || '(no especificado)'}
+
+PUBLICACIÓN ACTUAL:
+"""
+${postContent}
+"""
+
+PREGUNTA DEL USUARIO: ${question}`;
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(GEMINI_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${sys}\n\n${userMsg}` }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 700 }
+        })
+      });
+
+      if (!res.ok) {
+        console.warn('[Shany] Thread answer HTTP', res.status);
+        return '';
+      }
+      const data = await res.json();
+      const text = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      const finishReason = data?.candidates?.[0]?.finishReason;
+
+      // Si se cortó a medias, reintentar una vez con más margen.
+      if (!text || finishReason === 'MAX_TOKENS') {
+        console.warn('[Shany] Respuesta anidada cortada o vacía (finishReason:', finishReason, ').', attempt === 0 ? 'Reintentando...' : 'Descartando.');
+        if (attempt === 0) continue;
+        return '';
+      }
+      return text;
+    } catch (e) {
+      console.warn('[Shany] fetchThreadAnswer falló:', e.message);
+      return '';
+    }
+  }
+  return '';
+}
+
+// Agrega una respuesta anidada al hilo de la publicación.
+function appendReply(threadEl, reply) {
+  let replies = threadEl.querySelector('.thread-replies');
+  if (!replies) {
+    replies = document.createElement('div');
+    replies.className = 'thread-replies';
+    threadEl.appendChild(replies);
+  }
+  const date = reply.createdAt instanceof Date
+    ? formatDate(reply.createdAt)
+    : (reply.createdAt?.toDate ? formatDate(reply.createdAt.toDate()) : 'Ahora mismo');
+  const el = document.createElement('div');
+  el.className = 'thread-reply';
+  el.innerHTML = `
+    <div class="reply-question">${ICON.askBubble} ${escHtml(reply.question || '')}</div>
+    <div class="reply-content">${escHtml(reply.answer || '')}</div>
+    <div class="reply-meta">${date}</div>`;
+  replies.appendChild(el);
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Carga preguntas/respuestas previas guardadas para las tarjetas visibles.
+async function loadThreads(scope) {
+  if (!currentUser) return;
+  const root = scope || document;
+  const cards = root.querySelectorAll('.post-card');
+  if (!cards.length) return;
+
+  const postIds = [...cards].map(c => c.dataset.id).filter(id => id && !id.startsWith('local_'));
+  if (!postIds.length) return;
+
+  try {
+    const q = query(
+      collection(db, 'postQuestions'),
+      where('postId', 'in', postIds.length <= 30 ? postIds : postIds.slice(0, 30))
+    );
+    const snap = await getDocs(q);
+    const byPost = {};
+    snap.forEach(d => {
+      const data = d.data();
+      if (!byPost[data.postId]) byPost[data.postId] = [];
+      byPost[data.postId].push({ id: d.id, ...data });
+    });
+    // Ordenar por createdAt en memoria (evita requerir índice compuesto)
+    Object.values(byPost).forEach(arr => {
+      arr.sort((a, b) => {
+        const ta = a.createdAt?.toMillis?.() || 0;
+        const tb = b.createdAt?.toMillis?.() || 0;
+        return ta - tb;
+      });
+    });
+    cards.forEach(card => {
+      const replies = byPost[card.dataset.id];
+      if (!replies || !replies.length) return;
+      const threadEl = card.querySelector(`#thread-${card.dataset.id}`);
+      if (!threadEl) return;
+      replies.forEach(r => appendReply(threadEl, r));
+    });
+  } catch (e) {
+    // Silencioso: las preguntas previas son opcionales
+    console.warn('[Shany] No se pudieron cargar preguntas previas:', e.message);
+  }
+}
+
+// ─── SHARE ───
+function sharePost(btn) {
+  const content = decodeURIComponent(btn.dataset.content);
+  if (navigator.share) {
+    navigator.share({ text: content }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(content).then(() => showToast('Copiado al portapapeles'));
+  }
+}
+
+// ─── UTILS ───
+function formatDate(d) {
+  const now = new Date();
+  const diff = (now - d) / 1000;
+  if (diff < 60) return 'Ahora mismo';
+  if (diff < 3600) return `Hace ${Math.floor(diff/60)} min`;
+  if (diff < 86400) return `Hace ${Math.floor(diff/3600)} h`;
+  return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
+}
+
+function escHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+window.showToast = function(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+};
+
+// Enter in auth inputs
+document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('btn-login').click(); });
+document.getElementById('reg-pass2').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('btn-register').click(); });
+document.getElementById('forgot-email').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('btn-forgot').click(); });
+</script>
+</body>
+</html>
